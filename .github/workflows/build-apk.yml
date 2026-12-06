@@ -16,24 +16,36 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Install Capacitor
+      - uses: android-actions/setup-android@v3
+
+      - name: Prepare www
+        run: |
+          ls -la
+          mkdir -p www
+          cp index.html www/index.html
+          cp manifest.json www/manifest.json || echo "no manifest"
+          cp icon.png www/icon.png || echo "no icon"
+          ls -la www/
+
+      - name: Install Capacitor and Create Android project
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "الجرب" com.aljarab.app --web-dir=. --npm-client=npm || true
-          mkdir -p www
-          cp index.html www/index.html || true
-          cp manifest.json www/manifest.json || true
-          cp icon.png www/icon.png || true
-          npx cap add android || true
-          npx cap sync android || true
+          npx cap init "Aljarab" com.aljarab.app --web-dir=www --npm-client=npm
+          npx cap add android
+          npx cap sync android
+          ls -la
+          ls -la android/
+
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: aljarab-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
