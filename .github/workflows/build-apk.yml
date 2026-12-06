@@ -30,7 +30,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Aljarab" com.aljarab.app --web-dir=www --npm-client=npm
+          npx cap init "Aljarab" com.aljarab.app --web-dir=www
           npx cap add android
           npx cap sync android
           ls -la android/
