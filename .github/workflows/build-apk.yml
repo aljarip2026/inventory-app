@@ -17,19 +17,24 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Accept Android licenses
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || yes | $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager --licenses || true
+
       - name: Prepare www
         run: |
-          ls -la
           mkdir -p www
           cp index.html www/index.html
           cp manifest.json www/manifest.json || echo "no manifest"
           cp icon.png www/icon.png || echo "no icon"
           ls -la www/
 
-      - name: Install Capacitor and Create Android project
+      - name: Install Capacitor 6 (stable with Java 17)
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6.2.2 @capacitor/cli@6.2.2 @capacitor/android@6.2.2
           npx cap init "Aljarab" com.aljarab.app --web-dir=www
           npx cap add android
           npx cap sync android
